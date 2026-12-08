@@ -9,8 +9,8 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '0.3.1';
-const KIT_REPO = 'https://github.com/ekodem/claude-workspace';
+const VERSION = '0.3.2';
+const KIT_REPO = 'https://github.com/ekodem/team-brain';
 const SELF = fileURLToPath(import.meta.url);
 const HERE = path.dirname(SELF);
 const BRAIN = path.basename(HERE) === '.brain' ? path.dirname(HERE) : null; // brain mode
@@ -508,7 +508,7 @@ function setup(name, ai) {
 function defaultParent() { return process.platform === 'win32' && fs.existsSync('C:\\dev') ? 'C:\\dev' : path.join(os.homedir(), 'TeamBrains'); }
 
 function cmdNew(o) {
-  if (!KIT) die('`new` runs from the kit: node <claude-workspace>/cli/tb.mjs new <name> --me <Name>');
+  if (!KIT) die('`new` runs from the kit: node <team-brain>/cli/tb.mjs new <name> --me <Name>');
   const name = o._[1]; if (!name) die('usage: tb new <brain-name> --me "<Your name>" [--dir <parent>] [--no-github]');
   const dst = path.join(o.dir || defaultParent(), name);
   if (fs.existsSync(dst) && fs.readdirSync(dst).length) die(`${dst} already exists and isn't empty`);
