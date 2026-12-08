@@ -1,15 +1,13 @@
 {
   "hooks": {
     "SessionStart": [
-      { "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.brain/tb.mjs\" hook claude session-start", "timeout": 60, "statusMessage": "Syncing the team brain" } ] },
-      { "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.brain/tb.mjs\" watch", "asyncRewake": true, "timeout": 3600 } ] }
+      { "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.brain/tb.mjs\" hook claude session-start", "timeout": 60, "statusMessage": "Syncing the team brain" } ] }
     ],
     "UserPromptSubmit": [
       { "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.brain/tb.mjs\" hook claude prompt", "timeout": 40, "statusMessage": "Checking for team updates" } ] }
     ],
     "Stop": [
-      { "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.brain/tb.mjs\" hook claude stop", "timeout": 120, "statusMessage": "Saving to the team brain" } ] },
-      { "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.brain/tb.mjs\" watch", "asyncRewake": true, "timeout": 3600 } ] }
+      { "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.brain/tb.mjs\" hook claude stop", "timeout": 120, "statusMessage": "Saving to the team brain" } ] }
     ],
     "SessionEnd": [
       { "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.brain/tb.mjs\" hook claude session-end", "timeout": 30 } ] }

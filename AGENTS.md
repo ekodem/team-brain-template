@@ -19,7 +19,7 @@ those instead of the commands; they do the same thing.
 4. **To tell a teammate (or their AI) something:** `tb msg <person> "<text>"`. When your inbox has items, tell your user.
 5. **Finish:** `tb release`, then `tb sync`. Claude Code and Codex upload automatically after every turn;
    in other clients (Cursor, Copilot, Antigravity, ...) run `tb sync` yourself after each change.
-6. **When the brain reports a TEAM BRAIN UPDATE** (or a "TEAM BRAIN: ... just pushed" note that woke you up): tell your user in a line or two what teammates changed,
+6. **When the brain reports a TEAM BRAIN UPDATE** (or a "TEAM BRAIN: ... just pushed" note, if live wake-ups are on): tell your user in a line or two what teammates changed,
    and take it into account. Don't redo or overwrite their work.
 
 ## Where things live

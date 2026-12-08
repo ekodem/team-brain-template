@@ -9,7 +9,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 const KIT_REPO = 'https://github.com/ekodem/claude-workspace';
 const SELF = fileURLToPath(import.meta.url);
 const HERE = path.dirname(SELF);
@@ -182,7 +182,13 @@ function feedEntries() {
     const who = displayName(f.slice(0, -3));
     for (const m of read(path.join(dir, f)).matchAll(/^##\s+(\d{4}-\d\d-\d\d(?: \d\d:\d\d)?)\s*[·:-]\s*(.+)$/gm)) out.push({ when: m[1], who, title: m[2].trim() });
   }
-  return out.sort((a, b) => (a.when < b.when ? 1 : -1));
+  // Newest first. Entries without a time keep their order in the feed (which is newest first already).
+  return out.sort((a, b) => {
+    const da = a.when.slice(0, 10), db = b.when.slice(0, 10);
+    if (da !== db) return da < db ? 1 : -1;
+    if (a.when.length > 10 && b.when.length > 10 && a.when !== b.when) return a.when < b.when ? 1 : -1;
+    return 0;
+  });
 }
 
 const CLAIM_RE = /^- \*\*(.+?)\*\* · (.+) · until (\d{4}-\d\d-\d\d \d\d:\d\d)\s*$/;
@@ -328,6 +334,27 @@ function cmdWatch(o) {
       + '\nRun `node .brain/tb.mjs catchup` to pull the details, then tell the user in a line or two.\n');
     process.exit(2);
   }
+}
+
+// `tb live on|off`: opt-in wake-ups for Claude Code, per person. Adds an asyncRewake Stop hook to
+// .claude/settings.local.json (personal, never uploaded). Experimental: in Claude Code 2.1.x an asyncRewake hook on
+// SessionStart or UserPromptSubmit BLOCKS the session, so the watcher is only ever attached to Stop.
+function cmdLive(o) {
+  const p = at('.claude', 'settings.local.json');
+  let s = {}; try { s = JSON.parse(read(p) || '{}'); } catch { die('.claude/settings.local.json is not valid JSON; fix it first'); }
+  s.hooks = s.hooks || {};
+  for (const ev of Object.keys(s.hooks)) { s.hooks[ev] = s.hooks[ev].filter((g) => !(g.hooks || []).some((h) => /tb\.mjs"? watch/.test(h.command || ''))); if (!s.hooks[ev].length) delete s.hooks[ev]; }
+  if (o._[1] === 'on') {
+    (s.hooks.Stop = s.hooks.Stop || []).push({ hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.brain/tb.mjs" watch', asyncRewake: true, timeout: 3600 }] });
+    write(p, JSON.stringify(s, null, 2) + '\n');
+    return console.log('Live wake-ups ON for you on this PC (experimental). After each Claude reply, a background watcher checks GitHub every minute\nand wakes Claude when a teammate pushes. If a Claude chat ever seems stuck after a reply, run: tb live off');
+  }
+  if (o._[1] === 'off') {
+    if (!Object.keys(s.hooks).length) delete s.hooks;
+    write(p, JSON.stringify(s, null, 2) + '\n');
+    return console.log('Live wake-ups OFF. Team news still arrives before every message.');
+  }
+  die('usage: tb live on | tb live off');
 }
 
 // ------------------------------------------------------------------------------------------- alerts (Discord / Slack)
@@ -558,7 +585,8 @@ const HELP = `tb ${VERSION}: Team Brain
   doctor                      check this PC's setup and say exactly what to fix
   save-chat <transcript.jsonl> [--client claude] [--session id]
   hook <client> <session-start|prompt|stop|session-end>   used by Claude Code / Codex / Antigravity hooks
-  watch [--interval 60] [--lifetime 3300]   background watcher; exits 2 when a teammate pushes (wakes Claude)
+  live on|off                 (experimental) wake an idle Claude Code when a teammate pushes; per person, this PC
+  watch [--interval 60] [--lifetime 3300]   the background watcher used by "live"
   mcp [--client cursor]       run as an MCP server (stdio) for MCP clients
   alerts set <webhook-url>    post every change to a Discord or Slack channel (stored as a GitHub secret)
   alerts off                  stop alerts
@@ -578,6 +606,7 @@ function main() {
     case 'hook': return hook(o._[1] || 'other', o._[2] || '');
     case 'watch': return cmdWatch(o);
     case 'doctor': return cmdDoctor();
+    case 'live': return cmdLive(o);
     case 'mcp': return cmdMcp(o);
     case 'notify': return cmdNotify(o).catch((e) => die('alert failed: ' + e.message));
     case 'alerts': return cmdAlerts(o).catch((e) => die(e.message));
