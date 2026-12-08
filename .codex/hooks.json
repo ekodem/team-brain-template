@@ -1,0 +1,17 @@
+{
+  "description": "Team Brain: keeps this shared brain in sync with your team (pull + team news on start and before each message, upload + chat save after each turn).",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "node .brain/tb.mjs hook codex session-start", "timeout": 60, "statusMessage": "Syncing the team brain" } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "node .brain/tb.mjs hook codex prompt", "timeout": 40 } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "node .brain/tb.mjs hook codex stop", "timeout": 120 } ] }
+    ],
+    "SessionEnd": [
+      { "hooks": [ { "type": "command", "command": "node .brain/tb.mjs hook codex session-end", "timeout": 3 } ] }
+    ]
+  }
+}

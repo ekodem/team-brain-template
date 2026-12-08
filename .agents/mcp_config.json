@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "team-brain": { "command": "node", "args": [".brain/tb.mjs", "mcp", "--client", "antigravity"] }
+  }
+}

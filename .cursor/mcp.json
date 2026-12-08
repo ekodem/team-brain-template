@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "team-brain": { "command": "node", "args": ["${workspaceFolder}/.brain/tb.mjs", "mcp", "--client", "cursor"] }
+  }
+}

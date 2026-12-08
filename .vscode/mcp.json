@@ -1,0 +1,5 @@
+{
+  "servers": {
+    "team-brain": { "type": "stdio", "command": "node", "args": ["${workspaceFolder}/.brain/tb.mjs", "mcp", "--client", "copilot"] }
+  }
+}

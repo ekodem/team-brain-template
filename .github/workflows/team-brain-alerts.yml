@@ -1,0 +1,24 @@
+# Posts every change to the team's Discord or Slack channel. Off until someone runs:
+#   node .brain/tb.mjs alerts set <webhook-url>     (stores the URL as the TEAM_BRAIN_WEBHOOK secret)
+name: Team Brain alerts
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      TEAM_BRAIN_WEBHOOK: ${{ secrets.TEAM_BRAIN_WEBHOOK }}
+    steps:
+      - name: Get the brain tool
+        if: env.TEAM_BRAIN_WEBHOOK != ''
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .brain
+          fetch-depth: 1
+      - name: Send alert
+        if: env.TEAM_BRAIN_WEBHOOK != ''
+        run: node .brain/tb.mjs notify --event "$GITHUB_EVENT_PATH"

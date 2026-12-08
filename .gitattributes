@@ -1,0 +1,7 @@
+* text=auto
+*.mjs text eol=lf
+*.sh text eol=lf
+*.json text eol=lf
+*.rbxl binary
+*.png binary
+*.jpg binary

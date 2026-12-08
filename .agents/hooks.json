@@ -1,0 +1,6 @@
+{
+  "team-brain": {
+    "SessionStart": [ { "type": "command", "command": "node .brain/tb.mjs hook antigravity session-start", "timeout": 60 } ],
+    "Stop": [ { "type": "command", "command": "node .brain/tb.mjs hook antigravity stop", "timeout": 120 } ]
+  }
+}

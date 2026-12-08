@@ -1,0 +1,12 @@
+# Team Brain: per-PC and private files
+.brain/.local/
+.env
+.env.*
+*.local.json
+node_modules/
+.DS_Store
+Thumbs.db
+# Obsidian: keep each person's window layout and cache local
+.obsidian/workspace*.json
+.obsidian/cache/
+.trash/
